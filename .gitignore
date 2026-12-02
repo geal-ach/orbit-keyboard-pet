@@ -6,3 +6,4 @@ src-tauri/gen/
 icon_shaoran.ico
 src-tauri/icons/icon.ico
 src-tauri/icons/tray.png
+skins-local-backup-*/
