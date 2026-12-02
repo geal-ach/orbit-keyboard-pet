@@ -1,0 +1,8 @@
+skins-local/
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+icon_shaoran.ico
+src-tauri/icons/icon.ico
+src-tauri/icons/tray.png

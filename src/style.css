@@ -1,0 +1,237 @@
+html,
+body {
+  margin: 0;
+  width: 100vw;
+  height: 100vh;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+
+#react,
+#view {
+  width: 100%;
+  height: 100%;
+}
+
+#react {
+  position: relative;
+}
+
+#view {
+  position: relative;
+}
+
+/* 머리 위 약 10% 공간: 콘텐츠를 90%로 줄여 창 아래쪽 가운데에 붙인다. 창 크기 설정값은 그대로. */
+#content {
+  position: absolute;
+  left: 5%;
+  bottom: 0;
+  width: 90%;
+  height: 90%;
+}
+
+#frames {
+  position: absolute;
+  inset: 0;
+}
+
+#frames img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  -webkit-user-drag: none;
+  visibility: hidden;
+}
+
+#frames img.on {
+  visibility: visible;
+}
+
+#react {
+  transform-origin: 50% 50%;
+}
+
+#skin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  -webkit-user-drag: none;
+}
+
+#skin[hidden],
+#frames[hidden] {
+  display: none;
+}
+
+/* 수면 말풍선: 반전이 걸리는 #view 바깥에 둬서 그림이 거울로 뒤집히지 않는다. */
+#prop {
+  position: absolute;
+  left: 64%;
+  top: 1%;
+  width: 26%;
+  pointer-events: none;
+}
+
+#prop.flipped {
+  left: 10%;
+}
+
+#bubble {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+  opacity: 0;
+  transition: opacity 0.12s linear;
+  animation: bob 2.4s ease-in-out infinite;
+}
+
+#bubble.on {
+  opacity: 1;
+  transition: opacity 0.5s ease-out;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4%);
+  }
+}
+
+/* 책상 위 펩시 캔: 기본 프레임 기준으로 키보드 왼쪽 끝 책상 위. #content(=프레임 영역) 기준 %. */
+#can {
+  position: absolute;
+  left: 6.4%;
+  bottom: 2.8%;
+  width: 17.3%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+#can.hidden {
+  visibility: hidden;
+}
+
+/* 마시는 동안 뜨는 하트 여러 개: 창 전체를 덮는 컨테이너 안에 크기를 달리해 흩어 둔다. 반전이 걸리는 #view 바깥. */
+#hprop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+}
+
+#hprop.on {
+  display: block;
+}
+
+#hprop .h {
+  position: absolute;
+  image-rendering: pixelated;
+  opacity: 0;
+  animation: hfloat 1.5s ease-in-out infinite;
+}
+
+@keyframes hfloat {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  30%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6vh);
+  }
+}
+
+/* 졸음·수면 방울: 머리 옆쪽에서 천천히 떠오르다 끝에서 톡 터지듯 사라진다. 반전 바깥이라 위치는 반전과 무관하다. */
+#nprop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+}
+
+#nprop.on {
+  display: block;
+}
+
+#nprop .b {
+  position: absolute;
+  image-rendering: pixelated;
+  opacity: 0;
+  animation: bubblepop 5s ease-out infinite;
+}
+
+@keyframes bubblepop {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.7);
+  }
+  12% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 1;
+    transform: translateY(-9vh) scale(1);
+  }
+  97% {
+    opacity: 0.85;
+    transform: translateY(-9.5vh) scale(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-9.8vh) scale(1.6);
+  }
+}
+/* 느낌표: 말풍선·하트와 같은 층(반전 바깥). 뒤집지 않고 위치도 반전과 무관하다. */
+#xprop {
+  position: absolute;
+  left: 45%;
+  top: 0;
+  width: 10%;
+  pointer-events: none;
+  display: none;
+}
+
+#xprop.on {
+  display: block;
+}
+
+#xprop img {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+
+/* 화남 해골 배지: 느낌표와 같은 층(반전 바깥)이고 DOM 순서가 뒤라 위에 그려진다. 자리는 reactions.ts 가 정한다. */
+#sprop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#sprop .badge {
+  position: absolute;
+  width: 25%;
+  display: none;
+}
+
+#sprop .badge.on {
+  display: block;
+}
+
+#sprop img {
+  display: block;
+  width: 100%;
+}

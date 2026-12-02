@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>설정</title>
+    <link rel="stylesheet" href="/src/settings.css" />
+  </head>
+  <body>
+    <main>
+      <label class="row"><span>스킨 프리셋</span><select id="skin_preset"></select></label>
+      <label class="row"><span>크기</span><input id="size" type="range" min="200" max="360" step="10" /><output id="size_v"></output></label>
+      <label class="row"><span>투명도</span><input id="opacity" type="range" min="60" max="100" step="5" /><output id="opacity_v"></output></label>
+      <label class="row"><span>좌우 반전</span><input id="flip" class="sw" type="checkbox" /></label>
+      <label class="row"><span>항상 위에 두기</span><input id="always_on_top" class="sw" type="checkbox" /></label>
+      <label class="row"><span>클릭 통과</span><input id="click_through" class="sw" type="checkbox" /></label>
+      <label class="row"><span>윈도우 시작 시 자동 실행</span><input id="autostart" class="sw" type="checkbox" /></label>
+      <div class="btns">
+        <button id="open_skin" type="button">스킨 폴더 열기</button>
+        <button id="reset_pos" type="button">위치 초기화</button>
+      </div>
+    </main>
+    <script type="module" src="/src/settings.ts"></script>
+  </body>
+</html>
