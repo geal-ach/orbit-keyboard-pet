@@ -386,7 +386,7 @@ pub fn run() {
 
             TrayIconBuilder::new()
                 .icon(Image::from_bytes(include_bytes!("../icons/tray.png")).unwrap_or_else(|_| tray_icon_image()))
-                .tooltip("desktop-pet")
+                .tooltip("Orbit Keyboard Pet")
                 .menu(&menu)
                 .on_menu_event(|app, event| {
                     let id = event.id().as_ref();
