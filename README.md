@@ -55,7 +55,6 @@
 
 ## 출처와 라이선스
 
-- 이 앱은 봉고캣(BongoCat, ayangweb)의 코드를 변형해 만들었습니다. 원본은 Apache 라이선스입니다.
+- 이 앱은 봉고캣(BongoCat, ayangweb, https://github.com/ayangweb/BongoCat)의 코드를 변형해 만들었습니다. 원본 코드는 Apache License 2.0(LICENSE-APACHE)을 따르며, 이 프로젝트에서 변경·추가한 코드와 기본 프리셋은 MIT 라이선스(LICENSE)를 따릅니다.
 - 하트 그림: DontMind8.blogspot.com, CC BY 4.0
 - 설정 창 글꼴: 갈무리(Galmuri), OFL 라이선스
-- 앱 코드와 기본 프리셋은 MIT 라이선스입니다.
