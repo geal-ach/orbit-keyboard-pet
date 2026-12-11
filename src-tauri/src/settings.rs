@@ -3,6 +3,8 @@ use std::path::Path;
 
 // 처음 만들어지는 스킨 프리셋 이름
 pub const DEFAULT_PRESET: &str = "샤오랑";
+// 레포와 설치본에 동봉되는 공개 프리셋 (presets/)
+pub const PUBLIC_PRESET: &str = "폴라리스";
 
 // 저장 대상은 창 상태와 스킨 선택뿐이다. 입력 내용은 어떤 형태로도 포함하지 않는다.
 #[derive(Serialize, Deserialize, Clone, Debug)]

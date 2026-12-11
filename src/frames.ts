@@ -53,6 +53,22 @@ export async function loadProp(name: PropName): Promise<HTMLImageElement | null>
   return img;
 }
 
+// preset.json 의 prop 값(#content 기준 %)을 소품에 덮어쓴다. 파일이나 항목이 없거나 숫자가 아니면 CSS 기본값이 남는다.
+export async function applyPropLayout(el: HTMLElement): Promise<void> {
+  const text = await invoke<string>("get_preset_config");
+  if (!text) return;
+  try {
+    // 메모장이 붙이는 BOM 은 JSON.parse 가 거절하므로 뗀다
+    const layout = JSON.parse(text.replace(/^\uFEFF/, ""))?.prop;
+    for (const key of ["left", "bottom", "width"] as const) {
+      const value: unknown = layout?.[key];
+      if (typeof value === "number" && Number.isFinite(value)) el.style[key] = `${value}%`;
+    }
+  } catch (e) {
+    console.warn("preset.json", e);
+  }
+}
+
 // 선택 프레임은 파일마다 따로 판단한다. 없거나 깨진 것은 결과에서 빠진다.
 export async function loadExtraFrames(): Promise<Partial<Record<ExtraName, HTMLImageElement>>> {
   const buf = await invoke<ArrayBuffer>("get_extra_frames");

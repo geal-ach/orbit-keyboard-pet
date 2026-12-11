@@ -2,7 +2,7 @@ mod autostart;
 mod input;
 mod settings;
 
-use settings::{Settings, DEFAULT_PRESET};
+use settings::{Settings, DEFAULT_PRESET, PUBLIC_PRESET};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
@@ -120,19 +120,31 @@ fn skin_dirs(app: &AppHandle) -> Vec<PathBuf> {
     dirs
 }
 
+// 프리셋 폴더 후보. 앞쪽이 우선이다: 개인용 skins-local → (개발 실행) 레포의 presets → 설치본에 동봉된 presets.
+fn preset_roots(app: &AppHandle) -> Vec<PathBuf> {
+    let mut roots: Vec<PathBuf> = skin_dirs(app).into_iter().map(|d| d.join("presets")).collect();
+    // 빌드 때 복사된 사본보다 레포 원본을 먼저 본다. 릴리스 실행 파일에는 레포 경로가 들어가지 않는다.
+    #[cfg(debug_assertions)]
+    roots.push(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("presets"));
+    if let Ok(dir) = app.path().resource_dir() {
+        roots.push(dir.join("presets"));
+    }
+    roots
+}
+
 // 프리셋 이름은 폴더 이름 하나여야 한다 (경로 구분자나 ".."는 거절). "."으로 시작하는 폴더는 쓰지 않는다.
 fn preset_dir(app: &AppHandle, name: &str) -> Option<PathBuf> {
     if name.starts_with('.') || Path::new(name).file_name() != Some(name.as_ref()) {
         return None;
     }
-    skin_dirs(app).into_iter().map(|d| d.join("presets").join(name)).find(|d| d.is_dir())
+    preset_roots(app).into_iter().map(|d| d.join(name)).find(|d| d.is_dir())
 }
 
 #[tauri::command]
 fn list_presets(app: AppHandle) -> Vec<String> {
-    let mut names: Vec<String> = skin_dirs(&app)
+    let mut names: Vec<String> = preset_roots(&app)
         .iter()
-        .filter_map(|d| std::fs::read_dir(d.join("presets")).ok())
+        .filter_map(|d| std::fs::read_dir(d).ok())
         .flatten()
         .filter_map(|e| e.ok())
         .filter(|e| e.path().is_dir())
@@ -182,6 +194,16 @@ fn ensure_default_preset(app: &AppHandle) {
     }
 }
 
+// 저장된 프리셋이 없고 개인 스킨(frames/, skin.png)도 없으면 동봉된 공개 프리셋을 고른다. 새로 설치한 경우가 여기에 해당한다.
+fn fall_back_to_public_preset(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    let name = state.settings.lock().unwrap().skin_preset.clone();
+    let has_own_skin = skin_dirs(app).iter().any(|d| d.join("frames").join(FRAME_FILES[0]).is_file() || d.join("skin.png").is_file());
+    if preset_dir(app, &name).is_none() && !has_own_skin && preset_dir(app, PUBLIC_PRESET).is_some() {
+        state.settings.lock().unwrap().skin_preset = PUBLIC_PRESET.into();
+    }
+}
+
 // 없으면 빈 응답.
 #[tauri::command]
 fn get_skin(app: AppHandle) -> Response {
@@ -210,6 +232,12 @@ fn get_prop(app: AppHandle, name: String) -> Response {
         }
     }
     Response::new(Vec::<u8>::new())
+}
+
+// 프리셋별 설정(preset.json). 프레임·소품과 같은 폴더에서 읽고, 없으면 빈 문자열(= 기본값).
+#[tauri::command]
+fn get_preset_config(app: AppHandle) -> String {
+    frame_dirs(&app).iter().find_map(|d| std::fs::read_to_string(d.join("preset.json")).ok()).unwrap_or_default()
 }
 
 const EXTRA_FILES: [&str; 12] = [
@@ -329,7 +357,7 @@ pub fn run() {
                 })
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![get_settings, get_skin, get_frames, get_extra_frames, get_prop, list_presets, update_setting, open_skin_folder, reset_position])
+        .invoke_handler(tauri::generate_handler![get_settings, get_skin, get_frames, get_extra_frames, get_prop, get_preset_config, list_presets, update_setting, open_skin_folder, reset_position])
         .setup(move |app| {
             use tauri_plugin_global_shortcut::GlobalShortcutExt;
             let handle = app.handle().clone();
@@ -383,6 +411,7 @@ pub fn run() {
 
             // 펫 창이 프레임을 읽기 전에 준비한다
             ensure_default_preset(&handle);
+            fall_back_to_public_preset(&handle);
 
             // 자동 실행 등록은 시작할 때마다 현재 실행 파일 경로로 다시 맞춘다
             autostart::set(loaded.autostart);

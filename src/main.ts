@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { loadExtraFrames, loadFrames, loadProp } from "./frames";
+import { applyPropLayout, loadExtraFrames, loadFrames, loadProp } from "./frames";
 import { subscribeInput, type InputHandler } from "./input";
 import { attachFrameReactions, attachReactions } from "./reactions";
 
@@ -120,6 +120,7 @@ async function main(): Promise<void> {
     if (can) {
       // 책상 캔은 프레임과 같은 #view 안(#content)에 두어 반전·투명도가 함께 걸린다
       can.id = "can";
+      await applyPropLayout(can);
       content.appendChild(can);
     }
     if (exclaim) exclaimBox.appendChild(exclaim);
