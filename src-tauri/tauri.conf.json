@@ -30,8 +30,9 @@
     "security": { "csp": null }
   },
   "bundle": {
-    "active": false,
+    "active": true,
+    "targets": ["nsis"],
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
-    "resources": { "../presets/": "presets/" }
+    "resources": { "../presets/": "presets/", "../LICENSE": "LICENSE", "../LICENSE-APACHE": "LICENSE-APACHE", "../README.md": "README.md", "../src/fonts/Galmuri-OFL.txt": "Galmuri-OFL.txt" }
   }
 }
